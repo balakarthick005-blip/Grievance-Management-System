@@ -1,164 +1,190 @@
-# 🏙️ AI Civic Grievance Management System
+# Grievance Router — Multilingual AI Civic Complaint Triage Platform
 
-### Smart Governance Through Artificial Intelligence
+A lightweight civic complaint classification and routing system built for Indian municipal corporations. Handles multilingual complaints (Hinglish, Hindi, Kannada, Tamil), geospatial clustering, and intelligent department routing.
 
-An AI-powered civic grievance management platform designed to bridge the gap between citizens and government departments through intelligent complaint management, automated department routing, and transparent issue tracking.
+## Architecture (LITE Mode)
 
-## 📌 Project Overview
+- **Backend**: FastAPI + SQLite + SpatiaLite
+- **ML**: Sentence-Transformers (multilingual) + FAISS vector search
+- **Frontend**: Static HTML/CSS/JS served by FastAPI
+- **Geospatial**: SpatiaLite for spatial queries, 150m clustering radius
+- **Languages**: English, Hinglish, Hindi, Kannada, Tamil
 
-The AI Civic Grievance Management System aims to simplify the process of reporting and resolving public infrastructure issues. It leverages artificial intelligence, automation, and geographical visualization to improve grievance management and operational efficiency.
+## Features
 
-Citizens can report infrastructure problems such as damaged roads, potholes, water pipeline leakage, drainage blockages, and other civic issues through a centralized platform.
+- ✅ Multilingual complaint classification
+- ✅ Department routing (Roads, Water, Waste, Streetlights, Drainage, Trees)
+- ✅ Geospatial clustering (merge similar complaints within 150m)
+- ✅ Severity scoring (Low, Medium, High, Critical)
+- ✅ Alert detection (spike detection for ward-level issues)
+- ✅ Officer command map with hex density visualization
+- ✅ Citizen portal (submit and track complaints)
 
-## 🎯 Problem Statement
+## Hardware Requirements
 
-Traditional grievance management systems face several challenges:
+- **RAM**: 1GB available (project uses ~400-600MB)
+- **Python**: 3.11+ (3.11.9 recommended)
+- **Disk**: ~500MB (models + data)
 
-- Delayed complaint resolution.
-- Manual complaint classification.
-- Incorrect department assignments.
-- Duplicate complaints.
-- Lack of transparency.
-- Inefficient resource allocation.
-- Difficulty in identifying critical infrastructure issues.
+## Quick Start
 
-This project aims to address these challenges through AI-driven automation and intelligent decision-making.
+```bash
+# 1. Create virtual environment (Python 3.11)
+py -3.11 -m venv venv
+venv\Scripts\activate
 
-## 💡 Proposed Solution
+# 2. Install dependencies
+pip install -r requirements.txt
 
-A centralized, AI-powered platform that analyzes citizen complaints, determines their severity, identifies duplicate reports, and routes grievances to the appropriate government departments while enabling citizens to track their resolution status.
+# 3. Initialize database and seed data
+python scripts/init_db.py
+python scripts/seed.py
 
-## ✨ Key Features
-
-- AI-powered complaint classification.
-- Automatic department assignment.
-- Severity and priority scoring.
-- Duplicate grievance detection.
-- Image and location-based complaint reporting.
-- Interactive geographical complaint mapping.
-- Citizen complaint tracking.
-- Department workload monitoring.
-- Service Level Agreement (SLA) monitoring.
-- Centralized administrative dashboard.
-- Grievance analytics and visualization.
-- Anonymous complaint reporting.
-
-## 🚧 Supported Grievance Categories
-
-- Road damage and potholes
-- Water pipeline damage and leakage
-- Drainage blockages
-- Streetlight failures
-- Garbage accumulation
-- Sewage and sanitation issues
-- Public infrastructure damage
-
-## ⚙️ System Workflow
-
-```text
-Citizen Complaint Submission
-             ↓
-Image, Description & Location
-             ↓
-AI Complaint Analysis
-             ↓
-Classification & Severity Scoring
-             ↓
-Duplicate Complaint Detection
-             ↓
-Automatic Department Assignment
-             ↓
-Department Action & Resolution
-             ↓
-Citizen Status Tracking
+# 4. Run the application
+python app/main.py
 ```
 
-## 📊 System Modules
+**Access the application**: http://localhost:8000
 
-### 1. Operational Command & Map Hub
+## Project Structure
 
-- Geographical visualization of grievances.
-- Monitoring of critical infrastructure issues.
-- Centralized overview of complaint distribution.
-- Identification of affected locations.
+```
+grievance_router_lite/
+├── app/
+│   ├── main.py              # FastAPI application entry point
+│   ├── config.py            # Configuration
+│   ├── database.py          # SQLite connection
+│   ├── models.py            # SQLAlchemy models
+│   ├── api/
+│   │   ├── complaints.py    # Complaint endpoints
+│   │   ├── issues.py        # Issue endpoints
+│   │   ├── geo.py           # Geospatial endpoints
+│   │   └── alerts.py        # Alert endpoints
+│   └── services/
+│       ├── classifier.py    # ML classification
+│       ├── geocoder.py      # Geospatial clustering
+│       └── alerting.py      # Alert detection
+├── frontend/                # Static HTML/CSS/JS
+├── data/
+│   ├── wards.json          # BBMP ward boundaries
+│   └── prototypes.json     # Classification prototypes
+├── tests/
+│   ├── test_classifier.py
+│   └── test_geo.py
+├── scripts/
+│   ├── init_db.py          # Database initialization
+│   ├── seed.py             # Seed data
+│   ├── evaluate.py         # Model evaluation
+│   └── demo_burst.py       # Demo spike scenario
+├── alembic/                # Database migrations
+├── requirements.txt
+└── Makefile
+```
 
-### 2. AI Triage & Deduplication Inspector
+## Available Commands
 
-- Intelligent complaint classification.
-- Severity and urgency assessment.
-- Duplicate complaint identification.
-- AI-assisted department routing.
+```bash
+make install      # Install dependencies
+make init         # Initialize database
+make seed         # Seed test data
+make run          # Start the application
+make test         # Run unit tests
+make eval         # Run model evaluation
+make demo-burst   # Run demo spike scenario
+make clean        # Clean up generated files
+```
 
-### 3. Department Workloads & SLAs
+## API Endpoints
 
-- Department-wise complaint management.
-- Resolution deadline monitoring.
-- Pending and resolved grievance tracking.
-- Workload distribution and performance analysis.
+### Complaints
+- `POST /api/complaints` — Submit a new complaint
+- `GET /api/complaints` — List complaints
+- `GET /api/complaints/{id}` — Get complaint details
 
-### 4. Citizen Intake & Public Tracker
+### Issues (Merged Complaints)
+- `GET /api/issues` — List issues
+- `GET /api/issues/{id}` — Get issue details
 
-- User-friendly grievance submission.
-- Image and location attachment.
-- Complaint status tracking.
-- Transparent resolution updates.
+### Geospatial
+- `GET /api/geo/hex-density` — Get hex density GeoJSON
+- `GET /api/geo/nearby` — Find nearby complaints
 
-## 🧠 Artificial Intelligence Integration
+### Alerts
+- `GET /api/alerts` — List active alerts
 
-The AI component is designed to analyze unstructured citizen complaints and convert them into actionable information.
+## Database Schema
 
-- Natural Language Processing (NLP).
-- Complaint categorization.
-- Severity prediction.
-- Duplicate complaint identification.
-- Intelligent department recommendation.
-- Automated grievance prioritization.
+- **complaints** — Individual complaint submissions
+- **issues** — Merged/clustered complaints
+- **wards** — BBMP ward boundaries (spatial)
+- **departments** — Department definitions
+- **alerts** — Generated alerts for spike detection
 
-## 🌍 Target Users
+## ML Models
 
-- Citizens
-- Municipal corporations
-- Government departments
-- Smart city authorities
-- Public infrastructure maintenance teams
-- Civic administration officers
+- **Embedding Model**: `paraphrase-multilingual-MiniLM-L12-v2` (384-dim)
+  - Size: ~120MB
+  - Languages: 50+ including Hindi, Kannada, Tamil
+  - First run downloads from HuggingFace
 
-## 🚀 Project Benefits
+- **Classification**: Prototype-based with cosine similarity
+  - 6 categories × 3 examples = 18 prototypes
+  - Multilingual support via embeddings
 
-- Faster grievance processing.
-- Reduced manual administrative workload.
-- Improved transparency and accountability.
-- Efficient government resource allocation.
-- Prioritization of critical infrastructure problems.
-- Enhanced citizen engagement.
-- Data-driven urban governance.
+- **Severity**: Keyword-based scoring (placeholder for vision model)
 
-## 🔮 Future Enhancements
+## Testing
 
-- Computer vision-based pothole detection.
-- Automatic water leakage identification from images.
-- Multilingual complaint submission.
-- Voice-based grievance registration.
-- WhatsApp chatbot integration.
-- GPS-based automatic location detection.
-- Predictive infrastructure maintenance.
-- AI-generated departmental reports.
-- Email and SMS notifications.
-- Integration with municipal government systems.
-- Mobile application development.
+```bash
+# Unit tests
+python -m pytest tests/test_classifier.py -v
 
-## 📌 Project Status
+# Integration tests
+python -m pytest tests/ -v
 
-This project is developed as an AI-driven civic technology solution aimed at improving public grievance management and smart city governance.
+# Evaluation
+python scripts/evaluate.py
+```
 
-## 🤝 Contributions
+## Limitations (LITE Mode)
 
-Contributions, suggestions, and improvements are welcome. Feel free to fork this repository, raise issues, and submit pull requests.
+- **No Docker**: Runs directly with Python (lower resource usage)
+- **SQLite**: Not for production scale, but sufficient for demo/dev
+- **No async workers**: Single-threaded processing
+- **Vision severity**: Placeholder (keyword-based, not actual image analysis)
+- **Simulated adapters**: WhatsApp/Twitter endpoints are stubs
+- **Synthetic ward boundaries**: Approximate BBMP wards
 
-## 🎯 Project Vision
+## Ports
 
-To create smarter, safer, and more responsive cities by combining artificial intelligence, automation, and citizen participation.
+- `8000` — Main application (API + frontend)
 
----
+## Environment Variables
 
-**Empowering Citizens. Connecting Departments. Building Smarter Cities.**
+Create `.env` file (optional):
+
+```
+DATABASE_URL=sqlite:///./grievance_router.db
+SECRET_KEY=your-secret-key-here
+ENVIRONMENT=development
+```
+
+## Troubleshooting
+
+### SpatiaLite not found
+- Windows: Install via `pip install pyspatialite` or falls back to simple geo math
+
+### Model download fails
+- Check internet connection
+- Models download from HuggingFace on first run (~120MB)
+
+### Port 8000 in use
+- Change in `app/config.py`: `PORT = 8001`
+
+## License
+
+MIT
+
+## Credits
+
+Built for Bangalore BBMP (Bruhat Bengaluru Mahanagara Palike) civic complaint management.
